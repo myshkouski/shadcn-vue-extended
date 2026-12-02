@@ -8,7 +8,7 @@ import { ArrowDownIcon, CopyIcon, LinkIcon, TrashIcon, UnlinkIcon } from '@lucid
 import { throttledRef, tryOnScopeDispose, useClipboard, watchImmediate } from '@vueuse/core'
 import prettyBytes from 'pretty-bytes'
 import { computed, onMounted, ref, shallowRef, toValue, watchEffect } from 'vue'
-import { customReactive, useSerial } from 'vue-extras'
+import { customReactive, trackActions, trackGetters, useSerial } from 'vue-extras'
 import { toast } from 'vue-sonner'
 import {
   decodeText,
@@ -65,10 +65,10 @@ function toReactiveDevice(device: TerminalTargetDevice) {
   const cached = reactiveDevices.get(device)
   if (cached)
     return cached
-  const proxy = customReactive(device, {
-    track: ['readable', 'writable'],
-    actions: { open: ['readable', 'writable'], close: ['readable', 'writable'] },
-  })
+  const proxy = customReactive(device, [
+    trackGetters(['readable', 'writable']),
+    trackActions({ open: ['readable', 'writable'], close: ['readable', 'writable'] }),
+  ])
   reactiveDevices.set(device, proxy)
   return proxy
 }
